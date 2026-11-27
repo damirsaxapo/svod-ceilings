@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4ed">
+  <title>Калькулятор — СВОД</title>
+  <meta name="description" content="Предварительная смета на потолок. Выбор системы, площади и длины подсветки с расшифровкой и скачиванием.">
+  <meta property="og:title" content="Калькулятор — СВОД">
+  <meta property="og:description" content="Предварительная смета на потолок. Выбор системы, площади и длины подсветки с расшифровкой и скачиванием.">
+  <meta property="og:image" content="https://damirsaxapo.github.io/svod-ceilings/assets/hero.webp">
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="style.css?v=3"><script src="app.js?v=3" defer></script>
+</head>
+<body id="top" data-page="estimate">
+<a class="skip" href="#main">К содержанию</a>
+<header>
+  <div class="wrap nav">
+    <a href="index.html" class="brand" aria-label="СВОД, на главную"><svg viewBox="0 0 42 36" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1"><path d="M2 32V21a19 19 0 0138 0v11M8 32V21a13 13 0 0126 0v11M14 32V21a7 7 0 0114 0v11"/></g></svg><span>СВОД</span></a>
+    <nav class="desktop-nav" aria-label="Основные разделы"><a href="projects.html">Интерьеры</a><a href="systems.html">Системы</a><a href="process.html">Как работаем</a></nav>
+    <a class="btn headbtn" href="estimate.html"><span class="long-label">Рассчитать проект</span><span class="short-label">Расчёт</span></a>
+    <details class="mobile-menu"><summary>Меню</summary><nav aria-label="Основные разделы"><a href="index.html">Главная</a><a href="projects.html">Интерьеры</a><a href="systems.html">Системы</a><a href="process.html">Как работаем</a><a href="estimate.html">Калькулятор</a></nav></details>
+  </div>
+</header>
+<nav aria-label="Хлебные крошки" class="crumb wrap"><a href="index.html">Главная</a><span aria-hidden="true">/</span><span aria-current="page">Калькулятор</span></nav>
+<main id="main"><div class="page-intro wrap"><div class="eyebrow dark"><i></i>Эскизная смета</div><div class="intro-body"><h1>Расчёт <em>потолка.</em></h1><p>Выберите систему и укажите площадь. Если в проекте есть световые линии, добавьте их суммарную длину. Стоимость пересчитается сразу.</p></div></div><section class="wrap estimate-wrap" id="estimate" aria-label="Смета"><div class="calc"><div class="inputs"><label for="system">Потолочная система</label><select id="system"><option value="shadow">Теневая</option><option value="slats">Реечная</option><option value="light">Со световыми линиями</option></select><div class="range-label"><label for="area">Площадь помещения</label><output id="area-value" for="area">35 м²</output></div><input id="area" type="range" min="10" max="200" value="35" step="1"><div class="ends"><span>10 м²</span><span>200 м²</span></div>
+<div class="range-label"><label for="line-length">Длина световых линий</label><output id="line-value" for="line-length">0 м</output></div>
+<input id="line-length" type="range" min="0" max="60" value="0" step="0.5"><div class="ends"><span id="line-min">0 м</span><span>60 м</span></div></div><div class="result"><div class="eyebrow">Эскизный расчёт</div><output id="price" aria-live="polite">105 000 ₽</output><dl class="estimate-lines" id="estimate-lines"></dl><p class="note">Демонстрационные ставки. Точная смета зависит от замера, профиля и раскладки света.</p><button class="btn" id="download" type="button">Скачать расчёт</button></div></div></section><section class="wrap section"><div class="case-essay"><div><div class="eyebrow dark"><i></i>Параметры сметы</div><h2>Как <em>считать.</em></h2></div><div><div class="q-list"><details><summary>Как снять площадь для первого расчёта?</summary><p>Для прямоугольной комнаты умножьте длину на ширину. Для сложного плана разбейте его на прямоугольники и сложите их площади. Дальше уточните размеры на замере.</p></details><details><summary>Как посчитать длину линий?</summary><p>Сложите длины всех отрезков. Например, три полосы по пять метров дают общую длину 15 м. Комплект линии и монтаж рассчитываются по этой длине отдельно.</p></details><details><summary>Что нужно уточнить после эскиза?</summary><p>Периметр и углы, высоту опуска, ниши, раскладку реек и спецификацию света. Эти данные нужны для рабочей сметы и обсуждаются на замере.</p></details></div></div></div></section></main>
+<footer><div class="wrap foot-main"><a class="brand" href="index.html" aria-label="СВОД, на главную"><svg viewBox="0 0 42 36" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1"><path d="M2 32V21a19 19 0 0138 0v11M8 32V21a13 13 0 0126 0v11M14 32V21a7 7 0 0114 0v11"/></g></svg><span>СВОД</span></a><nav aria-label="Разделы сайта"><a href="projects.html">Интерьеры</a><a href="systems.html">Системы</a><a href="process.html">Как работаем</a><a href="estimate.html">Калькулятор</a></nav></div>
+<div class="wrap foot-note"><span>Демонстрационная студия · Интерьерные визуализации</span><a href="#top">Наверх</a></div></footer>
+</body>
+</html>

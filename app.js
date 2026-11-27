@@ -1,3 +1,24 @@
+
+const legacySections = {
+  '#projects':'projects.html', '#systems':'systems.html', '#approach':'process.html',
+  '#estimate':'estimate.html', '#comparison':'systems.html#comparison'
+};
+function resolveLegacyLink() {
+  const target = legacySections[location.hash];
+  if (document.body.dataset.page === 'index' && target) location.replace(target);
+}
+resolveLegacyLink();
+window.addEventListener('hashchange',resolveLegacyLink);
+const menu = document.querySelector('.mobile-menu');
+document.addEventListener('click',event => {
+  if (menu.open && !menu.contains(event.target)) menu.open=false;
+});
+menu.addEventListener('keydown',event => {
+  if (event.key === 'Escape' && menu.open) {
+    menu.open = false;
+    menu.querySelector('summary').focus();
+  }
+});
 const frames = [...document.querySelectorAll('.frames button')];
 const images = [...document.querySelectorAll('.hero-images img')];
 const captions = ['Пространство', 'Ритм реек', 'Линии света'];
@@ -72,7 +93,6 @@ function showProject(key) {
   scene.alt = project.alt;
   scene.style.aspectRatio = project.aspect;
   document.querySelector('#project-brief').textContent = project.brief;
-  document.querySelectorAll('[data-project]').forEach(button => button.setAttribute('aria-pressed',String(button.dataset.project === key)));
   const pins = document.querySelector('#pins');
   pins.replaceChildren(...project.nodes.map((node,i) => {
     const button = document.createElement('button');
@@ -125,33 +145,34 @@ function selectSystem(key) {
   document.querySelector('#line-min').textContent = measure(Number(lineLength.min)) + ' м';
   calculate();
 }
-document.querySelectorAll('[data-project]').forEach(button => button.addEventListener('click',() => {
-  showProject(button.dataset.project);
-  selectSystem(button.dataset.project);
-}));
-document.querySelector('#node-estimate').addEventListener('click',() => selectSystem(activeProject));
-document.querySelector('#compare-link').addEventListener('click',() => { document.querySelector('#comparison').open = true; });
 document.querySelectorAll('#base-rates td').forEach((cell,i) => {
   const spec = Object.values(systems)[i];
   cell.textContent = money(spec.material+spec.install);
 });
-area.addEventListener('input',calculate);
-lineLength.addEventListener('input',calculate);
-system.addEventListener('change',() => selectSystem(system.value));
-document.querySelectorAll('[data-system]').forEach(link => link.addEventListener('click',() => selectSystem(link.dataset.system)));
-document.querySelector('#download').addEventListener('click', () => {
-  const rows = estimate().map(row => row.label + ' — ' + measure(row.quantity) + ' ' + row.unit + ' × ' + money(row.rate) + ' = ' + money(row.quantity*row.rate));
-  const content = ['СВОД — эскизный расчёт', systems[system.value].name, '', ...rows, '',
-    'Итого: ' + document.querySelector('#price').value,
-    'Демонстрационные ставки. Точная смета зависит от замера, профиля и раскладки света.'].join('\r\n');
-  const url = URL.createObjectURL(new Blob(['\uFEFF', content], {type:'text/plain;charset=utf-8'}));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = 'СВОД — расчёт.txt';
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-});
-showProject('slats');
-selectSystem(activeProject);
+
+const explorer = document.querySelector('[data-interior]');
+if (explorer) showProject(explorer.dataset.interior);
+if (system) {
+  const chosen = new URLSearchParams(location.search);
+  const requested = chosen.get('system');
+  if (chosen.has('area')) area.value = chosen.get('area');
+  if (chosen.has('light')) lineLength.value = chosen.get('light');
+  selectSystem(Object.hasOwn(systems,requested) ? requested : 'shadow');
+  area.addEventListener('input',calculate);
+  lineLength.addEventListener('input',calculate);
+  system.addEventListener('change',() => selectSystem(system.value));
+  document.querySelector('#download').addEventListener('click', () => {
+    const rows = estimate().map(row => row.label + ' — ' + measure(row.quantity) + ' ' + row.unit + ' × ' + money(row.rate) + ' = ' + money(row.quantity*row.rate));
+    const content = ['СВОД — эскизный расчёт', systems[system.value].name, '', ...rows, '',
+      'Итого: ' + document.querySelector('#price').value,
+      'Демонстрационные ставки. Точная смета зависит от замера, профиля и раскладки света.'].join('\r\n');
+    const url = URL.createObjectURL(new Blob(['\uFEFF', content], {type:'text/plain;charset=utf-8'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'СВОД — расчёт.txt';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+}
