@@ -19,14 +19,6 @@ menu.addEventListener('keydown',event => {
     menu.querySelector('summary').focus();
   }
 });
-const frames = [...document.querySelectorAll('.frames button')];
-const images = [...document.querySelectorAll('.hero-images img')];
-const captions = ['Пространство', 'Ритм реек', 'Линии света'];
-frames.forEach((frame, index) => frame.addEventListener('click', () => {
-  frames.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
-  images.forEach((image, i) => image.classList.toggle('show', i === index));
-  document.querySelector('.frame-caption').innerHTML = 'Галерея студии <b>/</b> ' + captions[index];
-}));
 const system = document.querySelector('#system');
 const area = document.querySelector('#area');
 const lineLength = document.querySelector('#line-length');
@@ -140,6 +132,8 @@ function calculate() {
 }
 function selectSystem(key) {
   system.value = key;
+  document.querySelector('#material-preview').src = 'assets/'+key+'.webp';
+  document.querySelector('#material-caption').textContent = systems[key].name;
   if (key === 'light' && Number(lineLength.value) === 0) lineLength.value = 6;
   lineLength.min = key === 'light' ? '0.5' : '0';
   document.querySelector('#line-min').textContent = measure(Number(lineLength.min)) + ' м';
@@ -176,3 +170,149 @@ if (system) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
 }
+const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+const editionCover = document.querySelector('.edition-cover');
+const frameData = document.querySelector('#book-frames');
+const bookFrames = frameData ? JSON.parse(frameData.textContent) : [];
+const photobook = document.querySelector('#photobook');
+let coverIndex = 0;
+let bookIndex = 0;
+function selectCover(index) {
+  coverIndex = (index+bookFrames.length)%bookFrames.length;
+  const item = bookFrames[coverIndex];
+  document.querySelectorAll('.cover-image').forEach((image,i) => {
+    image.classList.toggle('current',i===coverIndex);
+    image.setAttribute('aria-hidden',String(i!==coverIndex));
+  });
+  document.querySelectorAll('[data-cover-item]').forEach((button,i) => {
+    button.setAttribute('aria-pressed',String(i===coverIndex));
+  });
+  const title = document.querySelector('#cover-case');
+  title.textContent = item.name;
+  title.href = item.case;
+  document.querySelector('#cover-link').href = item.case;
+  document.querySelector('#cover-type').textContent = item.detail;
+}
+function showBookFrame(index) {
+  bookIndex=(index+bookFrames.length)%bookFrames.length;
+  const current = bookFrames[bookIndex];
+  photobook.querySelectorAll('.book-image img').forEach((image,i) => {
+    image.classList.toggle('current',i===bookIndex);
+    image.setAttribute('aria-hidden',String(i!==bookIndex));
+  });
+  document.querySelector('#book-title').textContent = current.name;
+  document.querySelector('#book-caption').textContent = current.detail;
+  document.querySelector('#book-position').textContent = (bookIndex+1)+' / '+bookFrames.length;
+}
+function addSwipe(element,turn) {
+  let startX, startY;
+  element.addEventListener('touchstart', event => {
+    startX=undefined;
+    if (event.touches.length!==1) return;
+    startX=event.touches[0].clientX;
+    startY=event.touches[0].clientY;
+  },{passive:true});
+  element.addEventListener('touchcancel',() => {startX=undefined;});
+  element.addEventListener('touchend',event => {
+    if (startX===undefined) return;
+    const touch=event.changedTouches[0];
+    const dx=touch.clientX-startX, dy=touch.clientY-startY;
+    if (Math.abs(dx)>50 && Math.abs(dx)>Math.abs(dy)*1.5) turn(dx>0?-1:1);
+    startX=undefined;
+  },{passive:true});
+}
+if (editionCover) {
+  const buttons = [...editionCover.querySelectorAll('[data-cover-item]')];
+  for (const [index,button] of buttons.entries()) {
+    button.addEventListener('click',() => selectCover(index));
+    button.addEventListener('keydown',event => {
+      if (!['ArrowLeft','ArrowRight'].includes(event.key)) return;
+      event.preventDefault();
+      selectCover(index+(event.key==='ArrowRight'?1:-1));
+      buttons[coverIndex].focus();
+    });
+  }
+  addSwipe(editionCover.querySelector('.cover-frame'),step=>selectCover(coverIndex+step));
+  selectCover(0);
+}
+if (photobook) {
+  for (const item of bookFrames) {
+    const image=document.createElement('img');
+    image.src=item.src;
+    image.alt=item.name+' — '+item.detail;
+    photobook.querySelector('.book-image').append(image);
+  }
+  document.querySelectorAll('[data-photo-open]').forEach(button => {
+    button.addEventListener('click',() => {
+      showBookFrame(editionCover ? coverIndex : Number(button.dataset.photoOpen));
+      photobook.showModal();
+    });
+  });
+  photobook.querySelector('.book-close').addEventListener('click',()=>photobook.close());
+  photobook.querySelectorAll('[data-turn]').forEach(button=>button.addEventListener('click',()=>showBookFrame(bookIndex+Number(button.dataset.turn))));
+  photobook.addEventListener('keydown',event=>{
+    if (!['ArrowLeft','ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    showBookFrame(bookIndex+(event.key==='ArrowRight'?1:-1));
+  });
+  addSwipe(photobook.querySelector('.book-image'),step=>showBookFrame(bookIndex+step));
+}
+const portfolioFilters=[...document.querySelectorAll('[data-filter]')];
+portfolioFilters.forEach(button => button.addEventListener('click',()=>{
+  portfolioFilters.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+  document.querySelectorAll('.portfolio-row').forEach(row=>{
+    row.hidden=button.dataset.filter!=='all' && button.dataset.filter!==row.dataset.kind;
+  });
+}));
+const atlas=document.querySelector('[data-system-view]');
+if (atlas) {
+  const model=atlas.querySelector('.model-figure');
+  const assemble=atlas.querySelector('.assemble');
+  const buttons=[...atlas.querySelectorAll('.layer-pick')];
+  function setExpanded(expanded) {
+    model.dataset.open=String(expanded);
+    assemble.setAttribute('aria-pressed',String(expanded));
+    assemble.textContent=expanded?'Собрать слои':'Разнести слои';
+  }
+  function selectLayer(index) {
+    const active=buttons[index];
+    setExpanded(true);
+    model.dataset.active=String(index);
+    buttons.forEach(button=>button.setAttribute('aria-pressed',String(button===active)));
+    model.querySelector('.part-name').textContent=active.textContent;
+    model.querySelector('.part-text').textContent=active.dataset.description;
+  }
+  buttons.forEach((button,index)=>button.addEventListener('click',()=>selectLayer(index)));
+  assemble.addEventListener('click',()=>setExpanded(model.dataset.open!=='true'));
+}
+const materialIndex = document.querySelector('[data-material-index]');
+if (materialIndex) {
+  const rows=[...materialIndex.querySelectorAll('[data-preview-key]')];
+  const shots=[...materialIndex.querySelectorAll('[data-material-image]')];
+  function preview(row) {
+    const key = row.dataset.previewKey;
+    rows.forEach(item=>item.setAttribute('aria-pressed',String(item===row)));
+    shots.forEach(img=>img.classList.toggle('current',img.dataset.materialImage===key));
+    materialIndex.querySelector('.material-preview figcaption').textContent = row.dataset.caption;
+  }
+  rows.forEach(row=>{
+    row.addEventListener('click',()=>preview(row));
+    row.addEventListener('focus',()=>preview(row));
+    row.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse')preview(row);});
+  });
+}
+if ('IntersectionObserver' in window && !motionPreference.matches && window.innerWidth>740) {
+  const observer = new IntersectionObserver(entries=>{
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.replace('entry-wait','entry-show');
+      observer.unobserve(entry.target);
+    }
+  },{rootMargin:'0px 0px 25px 0px'});
+  for (const element of document.querySelectorAll('[data-enter]')) {
+    if (element.getBoundingClientRect().top<=window.innerHeight) continue;
+    element.classList.add('entry-wait');
+    observer.observe(element);
+  }
+}
+
